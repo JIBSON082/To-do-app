@@ -11,11 +11,11 @@
     --ink-navy: #1B2430;
     --ink-navy-deep: #141B24;
     --paper: #E8E2D0;
-    --paper-dim: #D9D2BC;
     --rule: #445069;
     --brass: #C9A227;
     --brass-bright: #E0BC4C;
     --void-red: #A23E3E;
+    --overdue: #C15B4A;
     --text-primary: #EDEAE0;
     --text-muted: #8B93A6;
   }
@@ -36,10 +36,7 @@
     padding: 48px 20px 80px;
   }
 
-  .book{
-    width:100%;
-    max-width: 640px;
-  }
+  .book{ width:100%; max-width: 640px; }
 
   header{
     display:flex;
@@ -47,7 +44,7 @@
     align-items:flex-end;
     border-bottom: 2px solid var(--brass);
     padding-bottom: 18px;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
 
   h1{
@@ -56,7 +53,6 @@
     font-style:italic;
     font-size: 2rem;
     margin:0;
-    letter-spacing: 0.01em;
   }
 
   .subtitle{
@@ -68,36 +64,28 @@
     margin-top: 4px;
   }
 
-  .tally{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 0.85rem;
-    color: var(--brass-bright);
-    text-align:right;
-  }
-
+  .tally{ font-family:'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--brass-bright); text-align:right; }
   .tally span{ display:block; color: var(--text-muted); font-size: 0.65rem; letter-spacing:0.1em; text-transform:uppercase; margin-top:2px;}
 
-  form{
-    display:flex;
-    gap: 10px;
-    margin-bottom: 22px;
-  }
+  form#addForm{ display:flex; flex-wrap:wrap; gap: 10px; margin-bottom: 16px; }
 
-  input[type="text"]{
-    flex:1;
+  input[type="text"], input[type="date"], select{
     background: rgba(255,255,255,0.03);
     border: 1px solid var(--rule);
     border-radius: 3px;
-    padding: 12px 14px;
+    padding: 11px 13px;
     color: var(--text-primary);
     font-family:'IBM Plex Mono', monospace;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
   input[type="text"]::placeholder{ color: var(--text-muted); }
-  input[type="text"]:focus, button:focus, .tab:focus{
+  input[type="text"]:focus, input[type="date"]:focus, select:focus, button:focus, .tab:focus{
     outline: 2px solid var(--brass-bright);
     outline-offset: 2px;
   }
+
+  #taskInput{ flex: 1 1 220px; }
+  #dueInput{ flex: 0 0 150px; color-scheme: dark; }
 
   button.add{
     background: var(--brass);
@@ -111,15 +99,20 @@
     text-transform: uppercase;
     color: var(--ink-navy-deep);
     cursor:pointer;
-    transition: background 0.15s ease;
   }
   button.add:hover{ background: var(--brass-bright); }
+  button.add:disabled{ opacity: 0.5; cursor: not-allowed; }
 
-  .tabs{
+  .toolbar{
     display:flex;
-    gap: 2px;
-    margin-bottom: 20px;
+    flex-wrap:wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items:center;
+    margin-bottom: 18px;
   }
+
+  .tabs{ display:flex; gap: 2px; }
 
   .tab{
     background: transparent;
@@ -134,18 +127,15 @@
     border-radius: 4px 4px 0 0;
     cursor: pointer;
   }
-  .tab.active{
-    color: var(--brass-bright);
-    background: rgba(201,162,39,0.08);
-    border-color: var(--brass);
-  }
+  .tab.active{ color: var(--brass-bright); background: rgba(201,162,39,0.08); border-color: var(--brass); }
 
-  ul.entries{
-    list-style:none;
-    margin:0;
-    padding:0;
-    border-top: 1px solid var(--rule);
-  }
+  .right-controls{ display:flex; gap: 8px; flex-wrap:wrap; }
+
+  #searchInput{ width: 160px; }
+
+  select#sortSelect{ cursor:pointer; }
+
+  ul.entries{ list-style:none; margin:0; padding:0; border-top: 1px solid var(--rule); }
 
   li.entry{
     display:flex;
@@ -153,109 +143,89 @@
     gap: 14px;
     padding: 16px 4px;
     border-bottom: 1px solid var(--rule);
-    position: relative;
   }
 
   .stamp{
-    flex-shrink:0;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: 2px solid var(--brass);
-    margin-top: 2px;
-    cursor: pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-family:'IBM Plex Serif', serif;
-    font-size: 0.9rem;
-    color: transparent;
-    transition: all 0.15s ease;
-    background: transparent;
+    flex-shrink:0; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--brass); margin-top: 2px; cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Serif', serif; font-size: 0.9rem;
+    color: transparent; background: transparent;
   }
   .stamp:hover{ border-color: var(--brass-bright); }
-  li.entry.done .stamp{
-    background: var(--brass);
-    color: var(--ink-navy-deep);
-  }
+  li.entry.done .stamp{ background: var(--brass); color: var(--ink-navy-deep); }
   li.entry.done .stamp::after{ content: "✓"; }
 
   .entry-body{ flex:1; min-width:0; }
 
   .entry-no{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 0.68rem;
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    display:block;
-    margin-bottom: 3px;
+    font-family:'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--text-muted);
+    letter-spacing: 0.08em; display:flex; gap:8px; align-items:center; margin-bottom: 3px; flex-wrap:wrap;
   }
 
-  .entry-text{
-    font-size: 0.98rem;
-    line-height: 1.4;
-    word-break: break-word;
+  .due-tag{
+    font-family:'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing:0.06em;
+    border: 1px solid var(--rule); border-radius: 2px; padding: 1px 5px; color: var(--text-muted);
   }
-  li.entry.done .entry-text{
-    color: var(--text-muted);
-    text-decoration: line-through solid var(--void-red) 2px;
+  .due-tag.overdue{ border-color: var(--overdue); color: var(--overdue); }
+
+  .entry-text{ font-size: 0.98rem; line-height: 1.4; word-break: break-word; cursor: text; }
+  li.entry.done .entry-text{ color: var(--text-muted); text-decoration: line-through solid var(--void-red) 2px; }
+
+  .entry-text[contenteditable="true"]{
+    outline: 1px dashed var(--brass-bright);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   .void-tag{
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing:0.1em;
-    color: var(--void-red);
-    border: 1px solid var(--void-red);
-    border-radius: 2px;
-    padding: 1px 5px;
-    margin-left: 8px;
-    vertical-align: middle;
+    font-family:'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing:0.1em;
+    color: var(--void-red); border: 1px solid var(--void-red); border-radius: 2px; padding: 1px 5px;
   }
 
-  .delete{
-    background:none;
-    border:none;
-    color: var(--text-muted);
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 1.1rem;
-    cursor:pointer;
-    padding: 0 4px;
-    line-height:1;
-    align-self:flex-start;
-  }
-  .delete:hover{ color: var(--void-red); }
+  .entry-actions{ display:flex; flex-direction:column; gap: 4px; align-items:center; }
 
-  .empty{
-    padding: 40px 4px;
-    text-align:center;
-    color: var(--text-muted);
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 0.85rem;
+  .icon-btn{
+    background:none; border:none; color: var(--text-muted);
+    font-family:'IBM Plex Mono', monospace; font-size: 0.95rem; cursor:pointer; line-height:1; padding: 2px 4px;
   }
+  .icon-btn:hover{ color: var(--brass-bright); }
+  .icon-btn.delete:hover{ color: var(--void-red); }
+
+  .empty{ padding: 40px 4px; text-align:center; color: var(--text-muted); font-family:'IBM Plex Mono', monospace; font-size: 0.85rem; }
 
   footer{
-    margin-top: 24px;
-    display:flex;
-    justify-content:space-between;
-    font-family:'IBM Plex Mono', monospace;
-    font-size: 0.68rem;
-    color: var(--text-muted);
+    margin-top: 24px; display:flex; justify-content:space-between; flex-wrap:wrap; gap: 10px;
+    font-family:'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--text-muted);
   }
-  footer button{
-    background:none;
-    border:none;
-    color: var(--text-muted);
-    text-decoration: underline;
-    cursor:pointer;
-    font-family: inherit;
-    font-size: inherit;
+  footer .links{ display:flex; gap: 14px; }
+  footer button, footer label{
+    background:none; border:none; color: var(--text-muted); text-decoration: underline;
+    cursor:pointer; font-family: inherit; font-size: inherit;
   }
-  footer button:hover{ color: var(--void-red); }
+  footer button:hover, footer label:hover{ color: var(--brass-bright); }
+  footer button.danger:hover{ color: var(--void-red); }
+  #importFile{ display:none; }
 
-  @media (prefers-reduced-motion: reduce){
-    *{ transition: none !important; }
+  .toast{
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--brass); color: var(--ink-navy-deep); font-family:'IBM Plex Mono', monospace;
+    font-size: 0.8rem; padding: 10px 18px; border-radius: 4px; display:flex; align-items:center; gap: 14px;
+    opacity: 0; pointer-events:none; transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
+  .toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); pointer-events:auto; }
+  .toast button{
+    background:none; border: 1px solid var(--ink-navy-deep); border-radius: 3px; padding: 3px 10px;
+    color: var(--ink-navy-deep); font-family: inherit; font-weight:600; cursor:pointer;
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition: none !important; } }
 </style>
 </head>
 <body>
@@ -270,160 +240,377 @@
   </header>
 
   <form id="addForm">
-    <input type="text" id="taskInput" placeholder="Enter a new matter…" autocomplete="off">
+    <input type="text" id="taskInput" placeholder="Enter a new matter…" autocomplete="off" required maxlength="200">
+    <input type="date" id="dueInput" aria-label="Due date (optional)">
     <button type="submit" class="add">File it</button>
   </form>
 
-  <div class="tabs">
-    <button class="tab active" data-filter="all">All</button>
-    <button class="tab" data-filter="active">Open</button>
-    <button class="tab" data-filter="done">Closed</button>
+  <div class="toolbar">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button class="tab" data-filter="active" role="tab" aria-selected="false">Open</button>
+      <button class="tab" data-filter="done" role="tab" aria-selected="false">Closed</button>
+    </div>
+    <div class="right-controls">
+      <input type="text" id="searchInput" placeholder="Search…" aria-label="Search entries">
+      <select id="sortSelect" aria-label="Sort entries">
+        <option value="filed">Newest first</option>
+        <option value="filed-asc">Oldest first</option>
+        <option value="az">A → Z</option>
+        <option value="due">Due date</option>
+      </select>
+    </div>
   </div>
 
   <ul class="entries" id="entries"></ul>
 
   <footer>
     <span id="footerNote">stored locally in this browser</span>
-    <button id="clearDone">clear closed entries</button>
+    <div class="links">
+      <button id="exportBtn" type="button">export .json</button>
+      <label for="importFile">import .json</label>
+      <input type="file" id="importFile" accept="application/json">
+      <button id="clearDone" type="button" class="danger">clear closed</button>
+    </div>
   </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button id="toastUndo" type="button">Undo</button>
 </div>
 
 <script>
 /* =========================================================
-   THE LEDGER — a small app to practice:
-   - Array methods: map, filter, find, findIndex, reduce
-   - JSON.stringify / JSON.parse
-   - localStorage.setItem / getItem
+   THE LEDGER — practicing:
+   - Array methods: push, map, filter, find, findIndex, reduce, sort, some
+   - JSON.stringify / JSON.parse (including file export/import)
+   - localStorage.setItem / getItem, with defensive error handling
    ========================================================= */
 
-const STORAGE_KEY = 'ledger-tasks';
+const STORAGE_KEY = 'ledger-tasks-v2';
 
 // ---- 1. STATE ----
-// Every task is an object: { id, text, done }
-// We load it from localStorage as a JSON string, and parse it back into
-// a real JavaScript array. If nothing is stored yet, start with [].
+// Each task: { id, text, done, createdAt, due }
 let tasks = loadTasks();
-let filter = 'all'; // 'all' | 'active' | 'done'
+let filter = 'all';        // 'all' | 'active' | 'done'
+let searchTerm = '';
+let sortMode = 'filed';    // 'filed' | 'filed-asc' | 'az' | 'due'
+let lastDeleted = null;    // { task, index } — kept briefly so Undo can restore it
+let toastTimer = null;
 
 function loadTasks(){
   const raw = localStorage.getItem(STORAGE_KEY);
   if(!raw) return [];
   try{
-    return JSON.parse(raw); // string -> array of objects
+    const parsed = JSON.parse(raw);
+    // Defensive check: make sure what we loaded is actually an array of
+    // task-shaped objects, in case storage was edited or corrupted by hand.
+    if(!Array.isArray(parsed)) throw new Error('Stored data is not an array');
+    return parsed.filter(t => t && typeof t.id === 'string' && typeof t.text === 'string');
   }catch(e){
-    console.error('Could not parse saved tasks, starting fresh.', e);
+    console.error('Could not read saved tasks, starting fresh.', e);
+    showToast('Saved data was unreadable — starting fresh.', false);
     return [];
   }
 }
 
 function saveTasks(){
-  // array of objects -> string, so localStorage (which only stores strings)
-  // can hold it
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }catch(e){
+    // e.g. storage full or disabled (private browsing in some browsers)
+    console.error('Could not save tasks.', e);
+    showToast('Could not save — your changes may not persist.', false);
+  }
 }
 
 // ---- 2. DOM REFERENCES ----
-const entriesEl = document.getElementById('entries');
-const form = document.getElementById('addForm');
-const input = document.getElementById('taskInput');
-const tallyEl = document.getElementById('tally');
-const tallySub = document.getElementById('tallySub');
-const clearDoneBtn = document.getElementById('clearDone');
-const tabs = document.querySelectorAll('.tab');
+const entriesEl   = document.getElementById('entries');
+const form        = document.getElementById('addForm');
+const input       = document.getElementById('taskInput');
+const dueInput    = document.getElementById('dueInput');
+const tallyEl     = document.getElementById('tally');
+const tallySub    = document.getElementById('tallySub');
+const clearDoneBtn= document.getElementById('clearDone');
+const tabs        = document.querySelectorAll('.tab');
+const searchInput = document.getElementById('searchInput');
+const sortSelect  = document.getElementById('sortSelect');
+const exportBtn   = document.getElementById('exportBtn');
+const importFile  = document.getElementById('importFile');
+const toast       = document.getElementById('toast');
+const toastMsg    = document.getElementById('toastMsg');
+const toastUndo   = document.getElementById('toastUndo');
 
-// ---- 3. RENDER ----
-function render(){
-  // .filter() picks which tasks to show based on the active tab
-  const visible = tasks.filter(t => {
-    if(filter === 'active') return !t.done;
-    if(filter === 'done') return t.done;
-    return true;
+// ---- 3. DERIVED / VISIBLE LIST ----
+function getVisibleTasks(){
+  const term = searchTerm.trim().toLowerCase();
+
+  let visible = tasks.filter(t => {
+    const matchesFilter =
+      filter === 'active' ? !t.done :
+      filter === 'done'   ?  t.done :
+      true;
+    const matchesSearch = term === '' || t.text.toLowerCase().includes(term);
+    return matchesFilter && matchesSearch;
   });
+
+  // .sort() never mutates the source array here because .filter() above
+  // already returned a fresh copy.
+  visible.sort((a, b) => {
+    if(sortMode === 'filed')     return b.createdAt - a.createdAt;
+    if(sortMode === 'filed-asc') return a.createdAt - b.createdAt;
+    if(sortMode === 'az')        return a.text.localeCompare(b.text);
+    if(sortMode === 'due'){
+      if(!a.due && !b.due) return 0;
+      if(!a.due) return 1;   // no due date sorts last
+      if(!b.due) return -1;
+      return a.due.localeCompare(b.due);
+    }
+    return 0;
+  });
+
+  return visible;
+}
+
+// ---- 4. RENDER ----
+function render(){
+  const visible = getVisibleTasks();
+  const today = new Date().toISOString().slice(0, 10);
 
   entriesEl.innerHTML = '';
 
-  if(visible.length === 0){
-    entriesEl.innerHTML = `<li class="empty">No entries here. The ledger is quiet.</li>`;
+  if(tasks.length === 0){
+    entriesEl.innerHTML = `<li class="empty">The ledger is empty. File your first matter above.</li>`;
+  } else if(visible.length === 0){
+    entriesEl.innerHTML = `<li class="empty">No entries match your search or filter.</li>`;
   }
 
-  // .map() turns each task object into a list item.
-  // We still need the ORIGINAL index within `tasks` (not `visible`) so the
-  // entry number reflects when it was actually filed, so we use findIndex.
-  visible.map(task => {
+  visible.forEach(task => {
     const entryNumber = tasks.findIndex(t => t.id === task.id) + 1;
+    const isOverdue = task.due && !task.done && task.due < today;
+
     const li = document.createElement('li');
     li.className = 'entry' + (task.done ? ' done' : '');
+    li.dataset.id = task.id;
+
     li.innerHTML = `
-      <button class="stamp" data-id="${task.id}" aria-label="Toggle complete"></button>
+      <button class="stamp" data-action="toggle" aria-label="${task.done ? 'Mark open' : 'Mark closed'}"></button>
       <div class="entry-body">
-        <span class="entry-no">No. ${String(entryNumber).padStart(3, '0')}${task.done ? '<span class="void-tag">closed</span>' : ''}</span>
-        <div class="entry-text"></div>
+        <span class="entry-no">
+          No. ${String(entryNumber).padStart(3, '0')}
+          ${task.done ? '<span class="void-tag">closed</span>' : ''}
+          ${task.due ? `<span class="due-tag${isOverdue ? ' overdue' : ''}">${isOverdue ? 'overdue · ' : 'due '}${task.due}</span>` : ''}
+        </span>
+        <div class="entry-text" data-action="edit" tabindex="0" role="button" aria-label="Edit entry text"></div>
       </div>
-      <button class="delete" data-id="${task.id}" aria-label="Delete entry">×</button>
+      <div class="entry-actions">
+        <button class="icon-btn delete" data-action="delete" aria-label="Delete entry">×</button>
+      </div>
     `;
-    li.querySelector('.entry-text').textContent = task.text; // safe text insert
+    li.querySelector('.entry-text').textContent = task.text; // textContent avoids HTML injection
     entriesEl.appendChild(li);
   });
 
-  // .reduce() rolls the whole array up into a single number: how many are open
   const openCount = tasks.reduce((count, t) => t.done ? count : count + 1, 0);
   tallyEl.childNodes[0].textContent = `${openCount} open`;
   tallySub.textContent = `${tasks.length} total ${tasks.length === 1 ? 'entry' : 'entries'}`;
+
+  // .some() — disable "clear closed" when there's nothing to clear
+  clearDoneBtn.disabled = !tasks.some(t => t.done);
 }
 
-// ---- 4. ACTIONS ----
+// ---- 5. ADD ----
 form.addEventListener('submit', e => {
   e.preventDefault();
   const text = input.value.trim();
-  if(!text) return;
+  if(!text) return; // guard against empty/whitespace-only entries
 
   tasks.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+    id: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)),
     text,
-    done: false
+    done: false,
+    createdAt: Date.now(),
+    due: dueInput.value || null
   });
 
   input.value = '';
+  dueInput.value = '';
+  input.focus();
   saveTasks();
   render();
 });
 
+// ---- 6. TOGGLE / DELETE / EDIT (event delegation) ----
 entriesEl.addEventListener('click', e => {
-  const id = e.target.dataset.id;
+  const actionEl = e.target.closest('[data-action]');
+  if(!actionEl) return;
+  const li = e.target.closest('.entry');
+  const id = li?.dataset.id;
   if(!id) return;
+  const action = actionEl.dataset.action;
 
-  if(e.target.classList.contains('stamp')){
-    // .find() locates the one task object matching this id, then we flip it
-    const task = tasks.find(t => t.id === id);
-    if(task) task.done = !task.done;
+  if(action === 'toggle'){
+    const task = tasks.find(t => t.id === id); // .find() locates the one object
+    if(task){ task.done = !task.done; saveTasks(); render(); }
   }
 
-  if(e.target.classList.contains('delete')){
-    // .filter() rebuilds the array excluding the deleted task
-    tasks = tasks.filter(t => t.id !== id);
+  if(action === 'delete'){
+    const index = tasks.findIndex(t => t.id === id);
+    if(index === -1) return;
+    const [removed] = tasks.splice(index, 1); // remove and keep a copy for undo
+    lastDeleted = { task: removed, index };
+    saveTasks();
+    render();
+    showToast(`Deleted "${removed.text.slice(0, 30)}${removed.text.length > 30 ? '…' : ''}"`, true);
   }
 
-  saveTasks();
-  render();
+  if(action === 'edit'){
+    startEditing(li, id);
+  }
 });
 
+function startEditing(li, id){
+  const textEl = li.querySelector('.entry-text');
+  const task = tasks.find(t => t.id === id);
+  if(!task) return;
+
+  textEl.contentEditable = 'true';
+  textEl.focus();
+  // place cursor at end
+  const range = document.createRange();
+  range.selectNodeContents(textEl);
+  range.collapse(false);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  function finish(save){
+    textEl.contentEditable = 'false';
+    if(save){
+      const newText = textEl.textContent.trim();
+      if(newText){
+        task.text = newText;
+      } else {
+        textEl.textContent = task.text; // reject empty edits
+      }
+      saveTasks();
+    } else {
+      textEl.textContent = task.text; // revert
+    }
+    render();
+  }
+
+  textEl.addEventListener('blur', () => finish(true), { once: true });
+  textEl.addEventListener('keydown', function onKey(e){
+    if(e.key === 'Enter'){ e.preventDefault(); textEl.blur(); }
+    if(e.key === 'Escape'){ textEl.removeEventListener('blur', finish); finish(false); }
+  });
+}
+
+// ---- 7. CLEAR CLOSED ----
 clearDoneBtn.addEventListener('click', () => {
-  // .filter() again — keep only what is NOT done
+  if(clearDoneBtn.disabled) return;
+  const closedCount = tasks.filter(t => t.done).length;
+  if(!confirm(`Permanently remove ${closedCount} closed ${closedCount === 1 ? 'entry' : 'entries'}?`)) return;
   tasks = tasks.filter(t => !t.done);
   saveTasks();
   render();
 });
 
+// ---- 8. FILTER / SEARCH / SORT ----
 tabs.forEach(tab => {
   tab.addEventListener('click', () => {
-    tabs.forEach(t => t.classList.remove('active'));
+    tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
     tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
     filter = tab.dataset.filter;
     render();
   });
 });
 
-// ---- 5. FIRST PAINT ----
+searchInput.addEventListener('input', () => {
+  searchTerm = searchInput.value;
+  render();
+});
+
+sortSelect.addEventListener('change', () => {
+  sortMode = sortSelect.value;
+  render();
+});
+
+// ---- 9. EXPORT / IMPORT (JSON round-trip) ----
+exportBtn.addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ledger-export-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+importFile.addEventListener('change', () => {
+  const file = importFile.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const imported = JSON.parse(reader.result);
+      if(!Array.isArray(imported)) throw new Error('File does not contain a task list');
+
+      // Basic validation + normalization of each imported entry
+      const cleaned = imported
+        .filter(t => t && typeof t.text === 'string' && t.text.trim())
+        .map(t => ({
+          id: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)),
+          text: t.text.trim(),
+          done: !!t.done,
+          createdAt: typeof t.createdAt === 'number' ? t.createdAt : Date.now(),
+          due: typeof t.due === 'string' ? t.due : null
+        }));
+
+      tasks = tasks.concat(cleaned); // merge with existing rather than overwrite
+      saveTasks();
+      render();
+      showToast(`Imported ${cleaned.length} ${cleaned.length === 1 ? 'entry' : 'entries'}.`, false);
+    }catch(e){
+      console.error('Import failed.', e);
+      showToast('Import failed — file was not a valid ledger export.', false);
+    }
+    importFile.value = ''; // allow re-importing the same file later
+  };
+  reader.readAsText(file);
+});
+
+// ---- 10. UNDO TOAST ----
+function showToast(message, withUndo){
+  toastMsg.textContent = message;
+  toastUndo.style.display = withUndo ? 'inline-block' : 'none';
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 5000);
+}
+
+toastUndo.addEventListener('click', () => {
+  if(!lastDeleted) return;
+  tasks.splice(lastDeleted.index, 0, lastDeleted.task); // reinsert at original position
+  lastDeleted = null;
+  saveTasks();
+  render();
+  toast.classList.remove('show');
+});
+
+// ---- 11. KEYBOARD SHORTCUT: "/" focuses search ----
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && document.activeElement !== searchInput && document.activeElement !== input){
+    e.preventDefault();
+    searchInput.focus();
+  }
+});
+
+// ---- 12. FIRST PAINT ----
 render();
 </script>
 </body>
